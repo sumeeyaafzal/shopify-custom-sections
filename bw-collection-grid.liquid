@@ -1,0 +1,91 @@
+<section class="bw-collections" style="--bw-cols:{{ section.settings.columns }}">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <div class="bw-grid">
+    {% for block in section.blocks %}
+      {% assign collection = block.settings.collection %}
+      <article {{ block.shopify_attributes }}>
+        {% if collection != blank %}
+          <a href="{{ collection.url }}">
+            {% assign photo = block.settings.image | default: collection.featured_image %}
+            {% if photo != blank %}{{ photo | image_url: width: 900 | image_tag: loading: 'lazy', widths: '300, 450, 600, 900' }}{% else %}{{ 'collection-1' | placeholder_svg_tag }}{% endif %}
+            <h3>{{ block.settings.title | default: collection.title | escape }}</h3>
+          </a>
+        {% else %}
+          {{ 'collection-1' | placeholder_svg_tag }}<h3>{{ block.settings.title | default: 'Choose a collection' | escape }}</h3>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+<style>
+#shopify-section-{{ section.id }} .bw-collections{max-width:1400px;margin:auto;padding:48px 20px;text-align:center}
+#shopify-section-{{ section.id }} .bw-grid{display:grid;grid-template-columns:repeat(var(--bw-cols),minmax(0,1fr));gap:20px}
+#shopify-section-{{ section.id }} article img,#shopify-section-{{ section.id }} article svg{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;background:#f3f3f3}
+#shopify-section-{{ section.id }} article a{text-decoration:none;color:inherit}
+#shopify-section-{{ section.id }} h3{margin:12px 0;font-size:18px}
+@media(max-width:749px){#shopify-section-{{ section.id }} .bw-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:380px){#shopify-section-{{ section.id }} .bw-grid{grid-template-columns:1fr}}
+</style>
+
+{% schema %}
+{
+  "name": "BW Collection grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by collection"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "presets": [
+    {
+      "name": "BW Collection grid",
+      "blocks": [
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image override"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title override"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12
+}
+{% endschema %}

@@ -1,0 +1,108 @@
+<section class="bw-sale" style="--bw-bg:{{ section.settings.background }};--bw-fg:{{ section.settings.foreground }}">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <p>{{ section.settings.description | escape }}</p>
+  <bw-sale-clock data-end="{{ section.settings.end_date | escape }}" data-expired="{{ section.settings.expired_text | escape }}" data-invalid="Set a valid sale end date with timezone.">
+    <div class="bw-clock" role="timer" aria-label="Time remaining">
+      {% assign units = 'Days,Hours,Minutes,Seconds' | split: ',' %}
+      {% for unit in units %}<div><strong data-unit="{{ unit | downcase }}">--</strong><span>{{ unit }}</span></div>{% endfor %}
+    </div>
+    <p data-status role="status" hidden></p>
+  </bw-sale-clock>
+  {% if section.settings.button_link != blank and section.settings.button_label != blank %}<a href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>{% endif %}
+</section>
+<style>
+#shopify-section-{{ section.id }} .bw-sale{text-align:center;padding:48px 16px;background:var(--bw-bg);color:var(--bw-fg)}
+#shopify-section-{{ section.id }} h2{color:inherit;margin:0 0 12px}
+#shopify-section-{{ section.id }} .bw-clock{display:grid;grid-template-columns:repeat(4,minmax(0,100px));justify-content:center;gap:8px;margin:24px auto}
+#shopify-section-{{ section.id }} .bw-clock div{border:1px solid currentColor;padding:12px 4px}
+#shopify-section-{{ section.id }} .bw-clock strong,#shopify-section-{{ section.id }} .bw-clock span{display:block}
+#shopify-section-{{ section.id }} .bw-clock strong{font-size:clamp(18px,4vw,34px);font-variant-numeric:tabular-nums}
+#shopify-section-{{ section.id }} .bw-clock span{font-size:12px}
+#shopify-section-{{ section.id }} a{display:inline-block;padding:12px 24px;background:var(--bw-fg);color:var(--bw-bg);text-decoration:none}
+#shopify-section-{{ section.id }} [hidden]{display:none!important}
+</style>
+<script>
+if (!customElements.get('bw-sale-clock')) {
+  customElements.define('bw-sale-clock', class extends HTMLElement {
+    connectedCallback() {
+      clearInterval(this.interval);
+      const raw = this.dataset.end || '';
+      const end = Date.parse(raw);
+      const status = this.querySelector('[data-status]');
+      const clock = this.querySelector('.bw-clock');
+      if (!status || !clock) return;
+      const stop = (message) => { clearInterval(this.interval); clock.hidden = true; status.textContent = message; status.hidden = false; };
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(raw) || !Number.isFinite(end)) { stop(this.dataset.invalid); return; }
+      const tick = () => {
+        const left = Math.ceil((end - Date.now()) / 1000);
+        if (left <= 0) { stop(this.dataset.expired); return; }
+        const values = {days:Math.floor(left/86400),hours:Math.floor(left%86400/3600),minutes:Math.floor(left%3600/60),seconds:left%60};
+        for (const [key,value] of Object.entries(values)) this.querySelector('[data-unit="'+key+'"]').textContent = String(value).padStart(2,'0');
+      };
+      clock.hidden = false; status.hidden = true;
+      this.interval = setInterval(tick,1000); tick();
+    }
+    disconnectedCallback() { clearInterval(this.interval); }
+  });
+}
+</script>
+
+{% schema %}
+{
+  "name": "BW Sale countdown",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Limited-time offer"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Shop the promotion before it ends."
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date (ISO 8601 with timezone)",
+      "info": "Example: 2027-01-01T23:59:00+05:00"
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "Expired message",
+      "default": "This offer has ended."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop offers"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#202020"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BW Sale countdown"
+    }
+  ]
+}
+{% endschema %}

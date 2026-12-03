@@ -1,0 +1,82 @@
+<section class="bw-hero" style="--bw-bg:{{ section.settings.background }};--bw-fg:{{ section.settings.foreground }}">
+  {% if section.settings.desktop_image != blank or section.settings.mobile_image != blank %}
+    {% assign desktop = section.settings.desktop_image | default: section.settings.mobile_image %}
+    <picture>
+      {% if section.settings.mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 750 }}">{% endif %}
+      {{ desktop | image_url: width: 2000 | image_tag: widths: '750, 1100, 1500, 2000', sizes: '100vw', loading: 'eager' }}
+    </picture>
+  {% endif %}
+  <div class="bw-hero__content">
+    {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+    {{ section.settings.description }}
+    {% if section.settings.button_label != blank and section.settings.button_link != blank %}<a href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>{% endif %}
+  </div>
+</section>
+<style>
+#shopify-section-{{ section.id }} .bw-hero{display:grid;grid-template-columns:1fr 1fr;background:var(--bw-bg);color:var(--bw-fg);align-items:center;overflow:hidden}
+#shopify-section-{{ section.id }} picture{display:block;min-width:0;height:100%}
+#shopify-section-{{ section.id }} picture img{display:block;width:100%;height:100%;object-fit:cover;min-height:320px}
+#shopify-section-{{ section.id }} .bw-hero__content{padding:clamp(24px,6vw,90px);min-width:0;grid-column:2}
+#shopify-section-{{ section.id }} .bw-hero:not(:has(picture)) .bw-hero__content{grid-column:1/-1;text-align:center}
+#shopify-section-{{ section.id }} h2{font-size:clamp(28px,4vw,52px);line-height:1.15;color:inherit;margin:0 0 16px}
+#shopify-section-{{ section.id }} a{display:inline-block;padding:12px 24px;background:var(--bw-fg);color:var(--bw-bg);text-decoration:none;margin-top:12px}
+@media(max-width:749px){#shopify-section-{{ section.id }} .bw-hero{grid-template-columns:1fr}#shopify-section-{{ section.id }} .bw-hero__content{grid-column:1}#shopify-section-{{ section.id }} picture img{min-height:0;height:auto}}
+</style>
+
+{% schema %}
+{
+  "name": "BW Hero banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Discover your next favorite"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Explore our latest collection.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#F2EFEA"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text color",
+      "default": "#202020"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BW Hero banner"
+    }
+  ]
+}
+{% endschema %}

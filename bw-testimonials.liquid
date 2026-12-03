@@ -1,0 +1,87 @@
+<section class="bw-reviews" style="--bw-bg:{{ section.settings.background }}">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <div class="bw-review-grid">
+    {% for block in section.blocks %}
+      {% if block.settings.review != blank %}
+        <figure {{ block.shopify_attributes }}>
+          <div role="img" aria-label="{{ block.settings.rating }} out of 5 stars" class="bw-stars"><span aria-hidden="true">{% for i in (1..5) %}{% if i <= block.settings.rating %}★{% else %}☆{% endif %}{% endfor %}</span></div>
+          <blockquote>{{ block.settings.review | escape | newline_to_br }}</blockquote>
+          <figcaption>{{ block.settings.name | escape }}</figcaption>
+        </figure>
+      {% elsif request.design_mode %}<figure {{ block.shopify_attributes }}><p>Add a genuine customer review in the theme editor.</p></figure>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+<style>
+#shopify-section-{{ section.id }} .bw-reviews{max-width:1400px;margin:auto;padding:48px 20px;text-align:center}
+#shopify-section-{{ section.id }} .bw-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#shopify-section-{{ section.id }} figure{margin:0;padding:24px;background:var(--bw-bg);color:#202020;display:flex;flex-direction:column;align-items:center}
+#shopify-section-{{ section.id }} blockquote{margin:12px 0;flex:1;font-size:16px;font-style:normal}
+#shopify-section-{{ section.id }} figcaption{font-weight:600}
+#shopify-section-{{ section.id }} .bw-stars{color:#885A00;letter-spacing:3px}
+@media(max-width:749px){#shopify-section-{{ section.id }} .bw-review-grid{grid-template-columns:1fr}}
+</style>
+
+{% schema %}
+{
+  "name": "BW Testimonials",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Card background",
+      "default": "#F7F7F7"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BW Testimonials",
+      "blocks": [
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer name"
+        },
+        {
+          "type": "textarea",
+          "id": "review",
+          "label": "Review"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12
+}
+{% endschema %}

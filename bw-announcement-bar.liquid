@@ -1,0 +1,45 @@
+{% if section.settings.message != blank %}
+  <div class="bw-announcement" style="--bw-bg:{{ section.settings.background }};--bw-fg:{{ section.settings.foreground }}">
+    {% if section.settings.link != blank %}<a href="{{ section.settings.link }}">{{ section.settings.message | escape }}</a>{% else %}<span>{{ section.settings.message | escape }}</span>{% endif %}
+  </div>
+{% endif %}
+<style>
+#shopify-section-{{ section.id }} .bw-announcement{padding:10px 20px;text-align:center;background:var(--bw-bg);color:var(--bw-fg);font-size:14px;line-height:1.5}
+#shopify-section-{{ section.id }} a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+</style>
+
+{% schema %}
+{
+  "name": "BW Announcement bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Announcement",
+      "default": "Explore our latest arrivals"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#202020"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BW Announcement bar"
+    }
+  ]
+}
+{% endschema %}
